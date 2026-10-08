@@ -1,0 +1,13 @@
+# build output (recreated by make)
+*.o
+*.elf
+*.elf.txt
+*.bin
+
+# PC simulator
+sim
+sim_out/
+
+# macOS / editor clutter
+.DS_Store
+.vscode/
