@@ -78,6 +78,14 @@ void vga_present(void) {
 
 /* Fill the whole back buffer with one colour (used to draw the sky). */
 void vga_clear(u8 color) {
+#ifdef VGA_BYTE_CLEAR
+    /* Experiment (make BYTECLEAR=1): one byte per store (sb), i.e. 76 800
+     * stores per frame instead of 19 200 word stores. Compare the D$ stall
+     * and memory-instruction counters with the normal build. */
+    volatile u8 *b = g_back;
+    int k;
+    for (k = 0; k < VGA_FRAME_BYTES; k++) b[k] = color;
+#else
     /* Write 4 pixels per store instruction (sw = 32 bits = 4 bytes)
      * instead of 1 (sb): a quarter of the memory operations. Frame
      * buffers start at word-aligned addresses, so word stores are legal. */
@@ -93,6 +101,7 @@ void vga_clear(u8 color) {
     for (i = 0; i < VGA_FRAME_BYTES / 4; i += 4) {
         p[i] = word; p[i + 1] = word; p[i + 2] = word; p[i + 3] = word;
     }
+#endif
 }
 
 /* Solid rectangle, top-left (x, y), w x h pixels, clipped to the screen. */

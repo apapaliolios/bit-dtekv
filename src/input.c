@@ -32,6 +32,26 @@ void input_init(void) {
     s_prev_jump = 0;
 }
  
+#ifdef BENCH
+/* Benchmark build (make BENCH=1): the switches and KEY1 are ignored and
+ * the SAME scripted input is played every run, so the -O0 and -O3 builds
+ * (and any other variant) are measured on exactly the same frames:
+ *   frame 30        press KEY1 (leave the title screen)
+ *   frame 60 on     hold right + run, jump every 45 frames (held 12)   */
+static u32 s_bench_frame = 0;
+
+void input_poll(InputState *in) {
+    u32 f = s_bench_frame++;
+    in->raw_switches = 0;
+    in->left  = 0;
+    in->right = (u8)(f >= 60);
+    in->run   = (u8)(f >= 60);
+    in->pause = 0;
+    in->debug = 1;
+    in->jump_pressed = (u8)(f == 30 || (f >= 60 && f % 45 == 0));
+    in->jump_held    = (u8)(f == 30 || (f >= 60 && f % 45 < 12));
+}
+#else
 /* Read all controls once and store them in *in. */
 void input_poll(InputState *in) {
     u32 sw   = SW_DATA;           /* one bit per switch, bit n = SWn            */
@@ -60,3 +80,4 @@ void input_poll(InputState *in) {
     in->jump_pressed = (u8)((held && !s_prev_jump) || edge);
     s_prev_jump = held;                   /* remember for the next frame */
 }
+#endif /* BENCH */

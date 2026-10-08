@@ -22,6 +22,7 @@ enemies, avoid pits and spikes, and reach the goal pole before time runs out.
    jtagd --user-start --config ~/.jtagd.conf      (once, if not already running)
    dtekv-run main.bin  upload and start           (or: make run)
    make clean          remove build output
+   make BENCH=1 ...    benchmark builds for the performance report (section 9)
 
 
 3. TRY IT IN THE WEB EMULATOR (no board needed)
@@ -85,7 +86,8 @@ enemies, avoid pits and spikes, and reach the goal pole before time runs out.
 
 
 8. SOURCE FILES
-   src/main.c         start-up, 60 Hz frame loop, performance measurement
+   src/main.c         start-up, 60 Hz frame loop, performance measurement,
+                      the benchmark report (BENCH=1)
    src/game.c         game states (title, playing, dying, level clear, game
                       over), rules, pause, high score, camera, screen text
    src/player.c       hero movement, jumping, animation
@@ -94,16 +96,39 @@ enemies, avoid pits and spikes, and reach the goal pole before time runs out.
    src/level.c        tile map: loading, queries, drawing
    src/levels.c       the three level layouts
    src/vga.c          double-buffered VGA drawing: tiles, sprites, text
+                      (BYTECLEAR=1: byte-store experiment)
    src/timer.c        interval timer interrupt (60 Hz): paces the frame loop
                       and the level clock
    src/irq.c          interrupt dispatch (called from boot.S)
    src/interrupts.S   enable_interrupt (mie + mstatus)
-   src/input.c        switches and KEY1 with edge detection
+   src/input.c        switches and KEY1 with edge detection; the scripted
+                      benchmark input (BENCH=1)
    src/hud.c          7-segment displays and LEDs
-   src/perf.c         RISC-V hardware performance counters (CSRs)
+   src/perf.c         RISC-V hardware performance counters (CSRs), report
+                      and CSV printing, render-part profiling (BENCH=1)
    src/util.c         memset/memcpy (needed with -nostdlib), random numbers
    src/font.c, src/sprites_data.c   generated data (tools/gen_font.py,
                                     tools/sprites2c.py)
    include/           headers (hw.h holds every hardware address)
    tools/             sprite/font converters and the PC simulator
    boot.S, dtekv-lib.c/.h, dtekv-script.lds, softfloat.a   course files
+
+
+9. PERFORMANCE ANALYSIS (BENCHMARK BUILDS, board only)
+   A benchmark build ignores the switches and plays the same scripted run
+   every time (start at frame 30, then run right and jump every 45 frames),
+   so every build variant is measured on exactly the same 600 frames.
+   After 600 frames (10 s) it prints one report on the terminal and stops:
+   update, render, total, the render parts (clear sky, tiles, sprites,
+   text + HUD), and one CSV line per measurement for a spreadsheet:
+     CSV,label,frames,cycles,instret,mem,imiss,dmiss,istall,dstall,hazard,alu
+
+   make BENCH=1                       -O3
+   make BENCH=1 OPT=-O0               no optimisation
+   make BENCH=1 BYTECLEAR=1           -O3, screen cleared with byte stores
+   make BENCH=1 OPT=-O0 BYTECLEAR=1   -O0, byte stores
+   then: dtekv-run main.bin, and copy the terminal output.
+
+   IPC = instructions / cycles (printed x1000). The frame budget is
+   30 000 000 / 60 = 500 000 cycles. Counters only work on the board:
+   do not combine BENCH=1 with EMU=1 (all values would be 0).

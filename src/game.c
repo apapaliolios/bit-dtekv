@@ -31,6 +31,7 @@
 #include "hud.h"
 #include "util.h"
 #include "timer.h"
+#include "perf.h"
  
 /* Switch to state s and restart its frame counter at 0. game_update()
  * adds 1 BEFORE running the state's code, so the first frame in a new
@@ -486,11 +487,20 @@ static void draw_hud(const Game *g) {
  * drawing covers earlier drawing - the "painter's algorithm"):
  * sky, tiles, enemies, player, HUD, then state messages on top. */
 void game_render(const Game *g) {
+    /* PROF_BEGIN / PROF_END measure each part in a BENCH build only;
+     * in a normal build they compile to nothing. */
+    PROF_BEGIN();
     vga_clear(g->sky);                      /* sky colour fills every pixel */
+    PROF_END(PROF_CLEAR);
+    PROF_BEGIN();
     level_draw(&g->level, g->camera_x);
+    PROF_END(PROF_TILES);
+    PROF_BEGIN();
     enemies_draw(g->enemies, g->num_enemies, g->camera_x, g->frame);
     if (g->state != GS_TITLE)               /* no player behind the title box */
         player_draw(&g->player, g->camera_x, g->frame);
+    PROF_END(PROF_SPRITES);
+    PROF_BEGIN();                           /* HUD + messages: all text */
     draw_hud(g);
  
     switch (g->state) {
@@ -543,4 +553,5 @@ void game_render(const Game *g) {
         vga_fill_rect(110, 100, 100, 36, COLOR_BLACK);
         draw_centered("PAUSED", 108, COLOR_WHITE, 3);
     }
+    PROF_END(PROF_TEXT);
 }

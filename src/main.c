@@ -35,6 +35,43 @@ extern void print(const char *);                       /* dtekv-lib.c  */
  * receive a pointer to it. */
 static Game g_game;
 
+#ifdef BENCH
+/* ---- Benchmark build (make BENCH=1), for the performance report ----
+ * input.c plays the same scripted run every time; after BENCH_FRAMES
+ * frames one complete report is printed and the program stops. */
+#ifndef BUILD_OPT
+#define BUILD_OPT "?"
+#endif
+#define BENCH_FRAMES 600            /* 600 frames = 10 s of gameplay */
+
+static void bench_report(const PerfSnap *upd, const PerfSnap *rnd, u32 frames) {
+    static const char *const part_name[PROF_COUNT] = {
+        "render part: clear sky", "render part: tiles",
+        "render part: sprites", "render part: text + HUD" };
+    static const char *const part_csv[PROF_COUNT] = {
+        "clear " BUILD_OPT, "tiles " BUILD_OPT, "sprites " BUILD_OPT, "text " BUILD_OPT };
+    PerfSnap total;
+    int i;
+
+    perf_clear(&total);
+    perf_add(&total, upd);
+    perf_add(&total, rnd);
+
+    print("\n######## BENCHMARK, build " BUILD_OPT " ########\n");
+    perf_print("update", upd, frames);
+    perf_print("render", rnd, frames);
+    perf_print("total (update + render)", &total, frames);
+    for (i = 0; i < PROF_COUNT; i++) perf_print(part_name[i], &g_prof[i], frames);
+
+    print("\nCSV,label,frames,cycles,instret,mem,imiss,dmiss,istall,dstall,hazard,alu\n");
+    perf_print_csv("update " BUILD_OPT, upd, frames);
+    perf_print_csv("render " BUILD_OPT, rnd, frames);
+    perf_print_csv("total " BUILD_OPT, &total, frames);
+    for (i = 0; i < PROF_COUNT; i++) perf_print_csv(part_csv[i], &g_prof[i], frames);
+    print("######## BENCHMARK DONE ########\n");
+}
+#endif
+
 int main(void) {
     InputState in;                              /* this frame's controls        */
     PerfSnap t0, t1, t2;                        /* counter snapshots: t0 before
@@ -42,6 +79,12 @@ int main(void) {
                                                    render, t2 after render      */
     PerfSnap upd_total, rnd_total;              /* sums over the report window  */
     u32 perf_frames = 0;                        /* frames in the current window */
+#ifdef BENCH
+    PerfSnap bench_upd, bench_rnd;              /* whole-run totals (never cleared) */
+    u32 bench_frames = 0;
+    perf_clear(&bench_upd);
+    perf_clear(&bench_rnd);
+#endif
 
     print("Platformer starting\n");             /* sign of life on the terminal */
 
@@ -83,11 +126,21 @@ int main(void) {
          * themselves add a few instructions, which is negligible). */
         perf_accumulate(&upd_total, &t0, &t1);
         perf_accumulate(&rnd_total, &t1, &t2);
+#ifdef BENCH
+        perf_accumulate(&bench_upd, &t0, &t1);
+        perf_accumulate(&bench_rnd, &t1, &t2);
+        if (++bench_frames == BENCH_FRAMES) {
+            bench_report(&bench_upd, &bench_rnd, bench_frames);
+            for (;;) { }                        /* done: keep the last frame on screen */
+        }
+#endif
         if (++perf_frames == PERF_REPORT_FRAMES) {
+#ifndef BENCH
             if (in.debug) {                     /* print only while SW9 is on */
                 perf_print("update", &upd_total, perf_frames);
                 perf_print("render", &rnd_total, perf_frames);
             }
+#endif
             /* start the next 5 s window from zero, whether printed or not */
             perf_clear(&upd_total);
             perf_clear(&rnd_total);

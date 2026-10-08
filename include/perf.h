@@ -38,5 +38,22 @@ void perf_accumulate(PerfSnap *total, const PerfSnap *start,
                      const PerfSnap *end);      /* total += end - start, per counter */
 void perf_clear(PerfSnap *s);                   /* set a software total to 0      */
 void perf_print(const char *label, const PerfSnap *s, u32 frames);  /* report on the UART */
+void perf_add(PerfSnap *total, const PerfSnap *x);  /* total += x, per counter       */
+void perf_print_csv(const char *label, const PerfSnap *s, u32 frames); /* one CSV line */
+
+/* ---- Benchmark profiling (only in a `make BENCH=1` build) ----
+ * Splits the RENDER cost into its parts, so the report can say where the
+ * cycles go. In a normal build the macros are empty: zero overhead. */
+enum { PROF_CLEAR, PROF_TILES, PROF_SPRITES, PROF_TEXT, PROF_COUNT };
+#ifdef BENCH
+extern PerfSnap g_prof[PROF_COUNT];             /* running totals per part       */
+void prof_begin(void);                          /* snapshot before a part        */
+void prof_end(int part);                        /* add (now - snapshot) to part  */
+#define PROF_BEGIN()     prof_begin()
+#define PROF_END(part)   prof_end(part)
+#else
+#define PROF_BEGIN()     ((void)0)
+#define PROF_END(part)   ((void)0)
+#endif
 
 #endif

@@ -121,3 +121,31 @@ void perf_print(const char *label, const PerfSnap *s, u32 frames) {
      * (timer.c). "if (frames)" avoids dividing by zero. */
     if (frames) print_line("cycles/frame    ", s->v[PC_CYCLES] / frames);
 }
+
+/* total += x for every counter (used to sum update + render). */
+void perf_add(PerfSnap *total, const PerfSnap *x) {
+    int i;
+    for (i = 0; i < PC_COUNT; i++) total->v[i] += x->v[i];
+}
+
+/* One comma-separated line, easy to paste into a spreadsheet:
+ * CSV,label,frames,cycles,instret,mem,imiss,dmiss,istall,dstall,hazard,alu */
+void perf_print_csv(const char *label, const PerfSnap *s, u32 frames) {
+    int i;
+    print("CSV,"); print(label); print(","); print_dec(frames);
+    for (i = 0; i < PC_COUNT; i++) { print(","); print_dec(s->v[i]); }
+    print("\n");
+}
+
+#ifdef BENCH
+PerfSnap g_prof[PROF_COUNT];        /* zero at start: global (.bss)          */
+static PerfSnap s_prof_start;       /* snapshot taken by the last prof_begin */
+
+void prof_begin(void) { perf_read(&s_prof_start); }
+
+void prof_end(int part) {
+    PerfSnap now;
+    perf_read(&now);
+    perf_accumulate(&g_prof[part], &s_prof_start, &now);
+}
+#endif

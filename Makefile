@@ -6,6 +6,8 @@
 #   make            build main.bin with -O3
 #   make OPT=-O0    build without optimisation (performance analysis)
 #   make EMU=1      build main.bin for the web emulator (dtekv.fritiof.dev)
+#   make BENCH=1    benchmark build: scripted 600-frame run + one report
+#                   (add OPT=-O0 and/or BYTECLEAR=1 for the other variants)
 #   make run        build + upload to the board (start jtagd first)
 #   make assets     regenerate sprite C code from assets/sprites.txt
 #   make sim        build the Linux PC simulator (see tools/sim/sim_main.c)
@@ -34,6 +36,17 @@ CFLAGS    := -Wall -nostdlib $(OPT) -mabi=ilp32 -march=rv32imzicsr \
 # Double buffering stays on: the emulator only redraws its screen on a swap.
 ifdef EMU
 CFLAGS += -DEMU
+endif
+# make BENCH=1 : performance-analysis build. Plays a fixed, scripted
+# 600-frame run (no switches needed), then prints one report: update,
+# render, the render parts, and CSV lines for a spreadsheet.
+#   make BENCH=1            (-O3)      make BENCH=1 OPT=-O0
+#   make BENCH=1 BYTECLEAR=1           (byte-store experiment)
+ifdef BENCH
+CFLAGS += -DBENCH -DBUILD_OPT='"$(OPT)"'
+endif
+ifdef BYTECLEAR
+CFLAGS += -DVGA_BYTE_CLEAR
 endif
 LINKER    := dtekv-script.lds
 
