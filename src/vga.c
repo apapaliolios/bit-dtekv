@@ -35,6 +35,27 @@
 static volatile u8 *g_back;
 static int s_single = VGA_SINGLE_BUFFER;  /* 1 = draw straight into shown frame */
 
+/* Address of the frame the controller is showing right now (its Buffer
+ * register). Single-buffer mode must draw HERE, not blindly into FB0:
+ * after a swap the visible frame can be FB1. Anything outside the two
+ * frames (e.g. an emulator that does not model the register) -> FB0. */
+static u32 front_buffer(void) {
+    u32 f = VGA_DMA_BUFFER;
+    return (f == VGA_FB0 || f == VGA_FB1) ? f : VGA_FB0;
+}
+
+/* Called when double buffering does not work: from now on draw straight
+ * into the visible frame, and say so on the terminal. */
+static void fall_back_to_single(const char *why) {
+    s_single = 1;
+    g_back = (volatile u8 *)(unsigned long)front_buffer();
+    print("VGA: single-buffer mode (");
+    print((char *)why);
+    print("), drawing into ");
+    print_hex32((u32)(unsigned long)g_back);
+    print("\n");
+}
+
 /* Choose the buffers and start with a black screen (both buffers when
  * double buffering). */
 void vga_init(void) {
@@ -42,9 +63,11 @@ void vga_init(void) {
         VGA_DMA_BACKBUFFER = VGA_FB1;
         /* a VGA controller (or emulator) that does not keep the value
          * cannot double-buffer: draw directly into the visible frame */
-        if (VGA_DMA_BACKBUFFER != VGA_FB1) s_single = 1;
+        if (VGA_DMA_BACKBUFFER != VGA_FB1) {
+            fall_back_to_single("BackBuffer not writable");
+        }
     }
-    g_back = (volatile u8 *)(unsigned long)(s_single ? VGA_FB0 : VGA_FB1);
+    g_back = (volatile u8 *)(unsigned long)(s_single ? front_buffer() : VGA_FB1);
     vga_clear(COLOR_BLACK);
     vga_present();
     vga_clear(COLOR_BLACK);
@@ -57,7 +80,7 @@ void vga_init(void) {
 void vga_present(void) {
     u32 before = (u32)(unsigned long)g_back;
     u32 after;
-    u32 timeout = 200000;                 /* ~ a few frames on the real board    */
+    u32 timeout = 2000000;                /* well over one 60 Hz frame (16.7 ms) */
 
     if (s_single) return;                 /* nothing to swap                     */
 
@@ -70,8 +93,7 @@ void vga_present(void) {
      * hardware/emulator has no working double buffering -> fall back */
     if (timeout == 0 || after == before ||
         after < VGA_FB0 || after > VGA_FB1) {
-        s_single = 1;
-        g_back = (volatile u8 *)(unsigned long)VGA_FB0;
+        fall_back_to_single(timeout == 0 ? "swap timed out" : "swap had no effect");
         return;
     }
     g_back = (volatile u8 *)(unsigned long)after;
