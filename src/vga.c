@@ -75,30 +75,36 @@ void vga_init(void) {
     vga_clear(COLOR_BLACK);
 }
 
-/* Show the back buffer: request a front/back swap at the next vsync, wait
- * until it has happened, and continue drawing into the other buffer.
+/* Show the frame just drawn and continue in the other buffer.
+ *
+ * We tell the controller explicitly WHICH frame to show: BackBuffer = the
+ * frame we just finished, then a write to Buffer swaps it to the front at
+ * the next vsync. We then draw into the other frame, which we know is no
+ * longer on screen. This does not depend on what BackBuffer reads back
+ * after a swap. On our board it kept its old value after a swap (test
+ * output: "swap had no effect"), while the web emulator exchanges the
+ * two, so reading it back to find the next buffer only worked in the
+ * emulator.
+ *
  * In single-buffer mode there is nothing to swap and it returns at once;
  * the frame rate itself comes from the 60 Hz timer (see main.c). */
 void vga_present(void) {
-    u32 before = (u32)(unsigned long)g_back;
-    u32 after;
-    u32 timeout = 2000000;                /* well over one 60 Hz frame (16.7 ms) */
+    u32 done = (u32)(unsigned long)g_back;    /* the frame just finished   */
+    u32 timeout = 2000000;                    /* well over one 60 Hz frame */
 
-    if (s_single) return;                 /* nothing to swap                     */
+    if (s_single) return;                     /* nothing to swap           */
 
-    VGA_DMA_BUFFER = 1;                   /* request swap at next vsync          */
+    VGA_DMA_BACKBUFFER = done;                /* this frame should be shown ... */
+    VGA_DMA_BUFFER = 1;                       /* ... swap it in at next vsync   */
     while ((VGA_DMA_STATUS & 1u) && --timeout)
-        ;
-    after = VGA_DMA_BACKBUFFER;
+        ;                                     /* S = 1 until the swap is done   */
 
-    /* swap did not finish, or the back buffer did not change: this
-     * hardware/emulator has no working double buffering -> fall back */
-    if (timeout == 0 || after == before ||
-        after < VGA_FB0 || after > VGA_FB1) {
-        fall_back_to_single(timeout == 0 ? "swap timed out" : "swap had no effect");
+    if (timeout == 0) {                       /* controller never swapped */
+        fall_back_to_single("swap timed out");
         return;
     }
-    g_back = (volatile u8 *)(unsigned long)after;
+    /* draw the next frame into the buffer that is not on screen */
+    g_back = (volatile u8 *)(unsigned long)(done == VGA_FB0 ? VGA_FB1 : VGA_FB0);
 }
 
 /* Fill the whole back buffer with one colour (used to draw the sky). */
