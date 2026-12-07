@@ -28,7 +28,9 @@
  */
 #include "vga.h"
 #include "font.h"
-#include "dtekv-lib.h"
+/* terminal output, from the course dtekv-lib.c (same style as main.c) */
+extern void print(const char *);
+extern void print_hex32(unsigned int);
 
 /* Address of the buffer we are currently drawing into. volatile because
  * it points at device memory that the DMA controller also reads. */
@@ -50,7 +52,7 @@ static void fall_back_to_single(const char *why) {
     s_single = 1;
     g_back = (volatile u8 *)(unsigned long)front_buffer();
     print("VGA: single-buffer mode (");
-    print((char *)why);
+    print(why);
     print("), drawing into ");
     print_hex32((u32)(unsigned long)g_back);
     print("\n");
