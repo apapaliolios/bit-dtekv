@@ -101,6 +101,21 @@ void handle_exception(unsigned arg0, unsigned arg1, unsigned arg2,
     print("Exception Address: ");
     print_hex32(arg0);              /* arg0 = mepc for errors (see boot.S) */
     printc('\n');
+    /* Debug help (game project): boot.S also passes the program's ra
+     * (arg1) and sp (arg2) at the time of the error. ra usually points
+     * just after the last function call, and the stack holds the return
+     * addresses of the callers: look them up in main.elf.txt. */
+    print("  ra = "); print_hex32(arg1); printc('\n');
+    print("  sp = "); print_hex32(arg2); printc('\n');
+    if (arg2 >= 0x100 && arg2 < 0x02000000 && (arg2 & 3) == 0) {
+        unsigned *sp = (unsigned *)arg2;
+        int i;
+        print("  stack (sp + 0 .. sp + 60):\n");
+        for (i = 0; i < 16; i++) {
+            print("    "); print_hex32(sp[i]);
+            if (i % 4 == 3) printc('\n');
+        }
+    }
     while (1)                       /* halt: the program cannot safely go on */
         ;
 }

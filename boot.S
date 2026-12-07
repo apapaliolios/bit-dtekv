@@ -90,6 +90,10 @@ _isr_routine:
 	// Any other exception: a0 = mepc, the address of the faulting
 	// instruction, which handle_exception prints
 	csrr a0, mepc
+	// Debug help (game project): also pass the program's ra and sp at
+	// the time of the error, so handle_exception can print them.
+	lw   a1, 0(sp)              // ra, saved at 0(sp) above
+	addi a2, sp, 4*32           // sp before this handler reserved its 128 bytes
 skip_init_args:
 	jal handle_exception
 	// Back from an ecall (real errors never return). mepc still points
