@@ -87,6 +87,9 @@ int main(void) {
 #endif
 
     print("Platformer starting\n");             /* sign of life on the terminal */
+#ifdef VGATEST
+    vga_selftest();                 /* make VGATEST=1: hardware check, never returns */
+#endif
 
     /* Set up the hardware, then the game (it starts on the title screen). */
     vga_init();                     /* both frame buffers black          */

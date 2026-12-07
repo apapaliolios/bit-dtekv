@@ -28,6 +28,7 @@
  */
 #include "vga.h"
 #include "font.h"
+#include "dtekv-lib.h"
 
 /* Address of the buffer we are currently drawing into. volatile because
  * it points at device memory that the DMA controller also reads. */
@@ -270,4 +271,39 @@ void vga_draw_number(int x, int y, u32 value, int min_digits,
         vga_draw_char(x, y, buf[i], color, scale);
         x += 4 * scale;
     }
+}
+
+/* ---------------- VGA self-test (make VGATEST=1) ----------------
+ * Hardware check for "the monitor shows nothing". Writes 8 vertical colour
+ * bars straight into BOTH frame buffers, so they are visible whichever
+ * buffer the DMA controller is showing, without any swap. Then prints the
+ * controller's registers on the terminal and stops.
+ *   Bars on screen   -> monitor, cable and adapter work; look at the game code.
+ *   Nothing / "no signal" -> the problem is the adapter, cable or monitor input. */
+void vga_selftest(void) {
+    static const u8 bars[8] = { 0xFF, 0xFC, 0x1F, 0x1C,    /* white yellow cyan green */
+                                0xE3, 0xE0, 0x03, 0x00 };  /* magenta red blue black  */
+    volatile u8 *fb0 = (volatile u8 *)(unsigned long)VGA_FB0;
+    volatile u8 *fb1 = (volatile u8 *)(unsigned long)VGA_FB1;
+    int x, y;
+    for (y = 0; y < SCREEN_H; y++)
+        for (x = 0; x < SCREEN_W; x++) {
+            u8 c = bars[x / (SCREEN_W / 8)];
+            fb0[y * SCREEN_W + x] = c;
+            fb1[y * SCREEN_W + x] = c;
+        }
+    /* One swap: harmless on the board (both buffers hold the same bars),
+     * but needed in the web emulator, which only redraws on a swap. */
+    {
+        u32 timeout = 2000000;
+        VGA_DMA_BUFFER = 1;
+        while ((VGA_DMA_STATUS & 1u) && --timeout)
+            ;
+    }
+    print("VGA self-test: colour bars written to both buffers\n");
+    print("  Buffer (front) = "); print_hex32(VGA_DMA_BUFFER);     print("\n");
+    print("  BackBuffer     = "); print_hex32(VGA_DMA_BACKBUFFER); print("\n");
+    print("  Resolution     = "); print_hex32(VGA_DMA_RESOLUTION); print("  (expect 0x00f00140 = 240 x 320)\n");
+    print("  Status         = "); print_hex32(VGA_DMA_STATUS);     print("\n");
+    for (;;) { }
 }

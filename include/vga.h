@@ -45,6 +45,7 @@
 #define VGA_SINGLE_BUFFER 0
 #endif
 
+void vga_selftest(void);                /* make VGATEST=1: colour bars, no game */
 void vga_init(void);                    /* set up both buffers, clear to black */
 void vga_present(void);                 /* request swap at next vsync and wait */
 void vga_clear(u8 color);               /* fill the whole back buffer          */

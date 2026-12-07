@@ -8,6 +8,7 @@
 #   make EMU=1      build main.bin for the web emulator (dtekv.fritiof.dev)
 #   make BENCH=1    benchmark build: scripted 600-frame run + one report
 #                   (add OPT=-O0 and/or BYTECLEAR=1 for the other variants)
+#   make VGATEST=1  VGA hardware check: colour bars, no game
 #   make run        build + upload to the board (start jtagd first)
 #   make assets     regenerate sprite C code from assets/sprites.txt
 #   make sim        build the Linux PC simulator (see tools/sim/sim_main.c)
@@ -47,6 +48,11 @@ CFLAGS += -DBENCH -DBUILD_OPT='"$(OPT)"'
 endif
 ifdef BYTECLEAR
 CFLAGS += -DVGA_BYTE_CLEAR
+endif
+# make VGATEST=1 : draw colour bars in both frame buffers and print the
+# VGA controller registers, then stop (checks monitor/adapter/cable).
+ifdef VGATEST
+CFLAGS += -DVGATEST
 endif
 LINKER    := dtekv-script.lds
 
