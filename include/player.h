@@ -1,3 +1,5 @@
+// Author: Angelos Papaliolios
+
 /* player.h - the player's setup, movement and drawing (code in player.c) */
 #ifndef PLAYER_H
 #define PLAYER_H

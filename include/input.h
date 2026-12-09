@@ -1,3 +1,5 @@
+// Author: Angelos Papaliolios
+
 /* input.h - reads the switches and KEY1 into an InputState (code in input.c) */
 #ifndef INPUT_H
 #define INPUT_H

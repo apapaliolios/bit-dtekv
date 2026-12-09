@@ -1,3 +1,5 @@
+// Author: Angelos Papaliolios
+
 /* physics.h - movement and tile collision for any Body, player or enemy (code in physics.c) */
 #ifndef PHYSICS_H
 #define PHYSICS_H
@@ -5,7 +7,7 @@
 #include "level.h"
 
 /* 1 if the two hitboxes overlap */
-int aabb_overlap(const Body *a, const Body *b);
+int aabb_overlap(const Body *a, const Body *b);     /* detects player-enemy collision */
 
 /* 1 if the body touches a tile with one of the given flags, and where */
 int body_find_tile(const Body *b, const Level *lv, u8 flag,

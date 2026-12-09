@@ -1,3 +1,5 @@
+// Author: Angelos Papaliolios
+
 /* hud.h - the board's 7-segment displays and LEDs (code in hud.c) */
 #ifndef HUD_H
 #define HUD_H

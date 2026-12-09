@@ -1,3 +1,5 @@
+// Author: Angelos Papaliolios
+
 /* util.h - small helpers we'd normally get from the C library (code in util.c) */
 #ifndef UTIL_H
 #define UTIL_H

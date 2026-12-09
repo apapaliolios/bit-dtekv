@@ -1,3 +1,5 @@
+// Author: Angelos Papaliolios
+
 /* level.h - the tile map: loading, reading/writing tiles and drawing (code in level.c, data in levels.c) */
 #ifndef LEVEL_MODULE_H
 #define LEVEL_MODULE_H
@@ -20,10 +22,10 @@ void level_load(Level *lv, const char *const rows[LEVEL_H],
 u8   level_get(const Level *lv, int tx, int ty);     /* tile at (tx, ty) */
 void level_set(Level *lv, int tx, int ty, u8 tile);  /* change the tile at (tx, ty) */
 u8   level_get_px(const Level *lv, int px, int py);  /* tile under pixel (px, py) */
-u8   tile_flags(u8 tile);                         /* TF_* flags of a tile type */
-int  tile_is_solid(u8 tile);                      /* 1 if the tile blocks movement */
-int  level_width_px(const Level *lv);             /* level width in pixels */
+u8   tile_flags(u8 tile);                            /* TF_* flags of a tile type */
+int  tile_is_solid(u8 tile);                         /* 1 if the tile blocks movement */
+int  level_width_px(const Level *lv);                /* level width in pixels */
 
-void level_draw(const Level *lv, int camera_x);   /* draw the visible tiles */
+void level_draw(const Level *lv, int camera_x);      /* draw the visible tiles */
 
 #endif

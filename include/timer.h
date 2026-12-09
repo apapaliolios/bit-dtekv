@@ -1,9 +1,11 @@
+// Author: Angelos Papaliolios
+
 /* timer.h - the 60 Hz timer interrupt that paces the game (code in timer.c) */
 #ifndef TIMER_H
 #define TIMER_H
 #include "hw.h"
 
-#define FRAME_HZ 60     /* frames per second */
+#define FRAME_HZ 60                   /* frames per second */
 
 extern volatile u32 g_ticks;          /* counts timer interrupts */
 
