@@ -1,3 +1,5 @@
+// Part of KTH's IS1200 Course Material
+
 #include "dtekv-lib.h"
 
 #define JTAG_UART ((volatile unsigned int*) 0x04000040)

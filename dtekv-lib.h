@@ -1,3 +1,5 @@
+// Part of KTH's IS1200 Course Material
+
 #ifndef DTEKV_LIB_H
 #define DTEKV_LIB_H
 

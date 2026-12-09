@@ -1,3 +1,5 @@
+# Part of KTH's IS1200 Course Material
+
 OUTPUT_FORMAT("elf32-littleriscv", "elf32-littleriscv",
 	      "elf32-littleriscv")
 OUTPUT_ARCH(riscv)

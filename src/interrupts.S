@@ -1,3 +1,5 @@
+# Part of KTH's IS1200 Course Material
+
 # interrupts.S - void enable_interrupt(unsigned int mie_mask)
 # Sets the given bits in mie, then the global MIE bit in mstatus.
 .text
