@@ -1,20 +1,14 @@
-/* timer.h - the interval timer as a 60 Hz "tick" (interrupt driven).
- * The tick paces the frame loop (timer_wait_frame() in main.c) and drives
- * the level clock (g_ticks in game.c). */
+/* timer.h - the 60 Hz timer interrupt that paces the game (code in timer.c) */
 #ifndef TIMER_H
 #define TIMER_H
 #include "hw.h"
 
-#define FRAME_HZ 60     /* ticks (and frames) per second; matches the
-                           monitor's 60 Hz refresh rate                */
+#define FRAME_HZ 60     /* frames per second */
 
-extern volatile u32 g_ticks;          /* +1 on every timer interrupt; volatile
-                                         because the ISR changes it      */
+extern volatile u32 g_ticks;          /* counts timer interrupts */
 
-void timer_init(u32 hz);              /* start periodic interrupts, hz per second */
-void timer_isr(void);                 /* the interrupt handler, called from
-                                         handle_interrupt() in irq.c      */
-void timer_wait_frame(void);          /* busy-wait until the next tick
-                                         (once per frame, main.c)         */
+void timer_init(u32 hz);              /* start the timer at hz interrupts per second */
+void timer_isr(void);                 /* timer interrupt handler */
+void timer_wait_frame(void);          /* wait for the next tick */
 
 #endif

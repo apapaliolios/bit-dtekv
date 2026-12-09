@@ -1,30 +1,18 @@
-/* levels.c - level layouts.
+/* levels.c - level layouts
  *
- * Rules for writing a level
- *   - exactly LEVEL_H (= 15) strings per level, one per tile row (top row
- *     first), one character per 16x16 tile; legend in include/level.h
- *   - every string of a level must have the SAME length = the level's
- *     width in tiles (level_load measures the first row). Max
- *     LEVEL_MAX_W = 128 tiles = 2048 px = 6.4 screens of 20 tiles.
- *   - row 0 is behind the HUD text: only sky and clouds there
- *   - one 'P' (player start) per level and a goal ('|' pole + 'F' flag)
- *   - the bottom two rows are the ground; a gap in them is a pit
- *   - leave a few empty columns after the pole (the right edge is a wall)
+ * LEVEL_H rows per level, all the same length (max LEVEL_MAX_W).
+ * Row 0 sits behind the HUD. Leave a few columns after the pole.
  *
- * Jump reach with the constants in game.h (see the physics notes there):
- *   tap jump  : 3 tiles high, 32 frames in the air
- *               -> 32 * 1.25 px = 40 px = 2.5 tiles far walking,
- *                  32 * 2 px    = 64 px = 4 tiles running
- *   held jump : 6 tiles high, ~56 frames in the air (32 up + ~24 down)
- *               -> ~70 px = ~4.4 tiles walking, ~112 px = 7 tiles running
- *   (horizontal distance = horizontal speed x frames in the air.) Pits
- *   and obstacles are sized against these numbers to set the difficulty.
+ *   . air   # ground   S stone   ? bonus   o coin   ^ spike
+ *   | pole  F flag     b bush    c cloud   P start  e enemy
+ *
+ * Jump reach: tap = 3 tiles high, ~2.5 tiles far walking / 4 running;
+ * held = 6 tiles high, ~4.4 tiles far walking / 7 running.
  */
 #include "level.h"
 #include "vga.h"
 
-/* ---- Level 1: GREEN HILLS - easy: teaches bump, stomp, small pits, first spikes ----
- * 80 tiles wide = 1280 px = 4 screens. Pits are 2-3 tiles: a walking jump clears them. */
+/* Level 1: GREEN HILLS - easy, 80 tiles. Pits are 2-3 tiles (walking jump). */
 static const char *const level1_rows[LEVEL_H] = {
     "...............c........................c...................c...................",
     "................................................................................",
@@ -43,8 +31,7 @@ static const char *const level1_rows[LEVEL_H] = {
     "######################..######################...###############################",
 };
 
-/* ---- Level 2: NIGHT RUN - medium: 3-4 wide pits, stepping stones, low-ceiling tunnel, enemies on platforms ----
- * 100 tiles wide = 1600 px = 5 screens. */
+/* Level 2: NIGHT RUN - medium, 100 tiles. 3-4 tile pits, low-ceiling tunnel. */
 static const char *const level2_rows[LEVEL_H] = {
     "....................................................................................................",
     "....................................................................................................",
@@ -63,8 +50,7 @@ static const char *const level2_rows[LEVEL_H] = {
     "##############...##############....####################....#############....########################",
 };
 
-/* ---- Level 3: FIRE CASTLE - hard: 4-5 wide pits (need RUN + held jump), spike fields, single-tile stones, enemy groups ----
- * 120 tiles wide = 1920 px = 6 screens. */
+/* Level 3: FIRE CASTLE - hard, 120 tiles. 4-5 tile pits need run + held jump. */
 static const char *const level3_rows[LEVEL_H] = {
     "........................................................................................................................",
     "........................................................................................................................",
@@ -83,17 +69,10 @@ static const char *const level3_rows[LEVEL_H] = {
     "#########....#############.....###############.....############.....###############.....#############....###############",
 };
 
-/* Level list: rows, sky colour, name. Levels are played in this order.
- * Sky colours (r 0-7, g 0-7, b 0-3, see RGB8 in vga.h):
- *   RGB8(3, 5, 3) = 0x77 light blue day sky
- *   RGB8(0, 1, 1) = 0x05 very dark blue night sky
- *   RGB8(3, 1, 0) = 0x64 dark red-brown "fire" sky                     */
+/* in play order */
 const LevelDef g_levels[] = {
     { level1_rows, RGB8(3, 5, 3), "GREEN HILLS" },
     { level2_rows, RGB8(0, 1, 1), "NIGHT RUN"   },
     { level3_rows, RGB8(3, 1, 0), "FIRE CASTLE" }
 };
-/* Number of levels, computed by the compiler: total size of the array in
- * bytes / size of one entry. Adding a level to the list above updates it
- * automatically. */
 const int NUM_LEVELS = sizeof(g_levels) / sizeof(g_levels[0]);

@@ -1,17 +1,9 @@
+# Generated using Claude Opus 5.5
+
 # sprites.txt - all game art: a colour palette and 16x16 ASCII-art sprites.
 # Run:  python3 tools/sprites2c.py   (regenerates src/sprites_data.c + include/sprites_data.h)
 #       make assets                  (same, plus assets/preview.png to check the result)
-#
-# palette:  <char> <r 0-7> <g 0-7> <b 0-3>     '.' is always transparent
-#   One line per colour: the character used in the art, then the red, green
-#   and blue values. The ranges match the board's 8-bit RRRGGGBB pixels
-#   (3 bits red, 3 bits green, 2 bits blue). r 7, g 0, b 3 is not allowed:
-#   it equals the transparency key 0xE3 (magenta).
-# sprite:   sprite <name> <width> <height>  ... rows ...  end
-#   Exactly <height> rows of exactly <width> characters. The C array is
-#   called spr_<name>. All sprites here are 16x16 (one tile).
-# Lines starting with '#' are comments: allowed between blocks and inside
-# the palette block, NOT inside a sprite block (they would be read as a row).
+
 palette
 K 0 0 0
 W 7 7 3
