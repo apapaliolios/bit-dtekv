@@ -1,3 +1,6 @@
+// Author: Angelos Papaliolios & Yonatan Hadgu
+// Frame design logic designed by Claude Opus 5.5
+
 /* levels.c - level layouts
  *
  * LEVEL_H rows per level, all the same length (max LEVEL_MAX_W).
