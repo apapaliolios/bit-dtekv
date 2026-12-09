@@ -2,7 +2,6 @@
 #
 #   make            build main.bin (-O3)
 #   make OPT=-O0    build without optimisation
-#   make VGATEST=1  VGA hardware check: colour bars, no game
 #   make run        build + upload to the board (start jtagd first)
 #   make assets     regenerate sprite C code from assets/sprites.txt
 
@@ -11,9 +10,6 @@ OPT       ?= -O3
 # Zicsr for the CSR instructions used by interrupts; no F, floats come from softfloat.a
 CFLAGS    := -Wall -nostdlib $(OPT) -mabi=ilp32 -march=rv32imzicsr \
              -fno-builtin -ffreestanding -Iinclude
-ifdef VGATEST
-CFLAGS += -DVGATEST
-endif
 LINKER    := dtekv-script.lds
 
 SOURCES := boot.S dtekv-lib.c $(wildcard src/*.c) $(wildcard src/*.S)

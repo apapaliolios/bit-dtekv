@@ -25,7 +25,6 @@
 #define VGA_SINGLE_BUFFER 0
 #endif
 
-void vga_selftest(void);                /* colour bar test (make VGATEST=1) */
 void vga_init(void);                    /* set up the buffers */
 void vga_present(void);                 /* show the finished frame */
 void vga_clear(u8 color);               /* fill the screen with one colour */
