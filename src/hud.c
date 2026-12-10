@@ -25,12 +25,19 @@ static const u8 seg_on[16] = {
 /* Show one digit (0-15) on display 0-5; any other digit value (e.g. -1)
  * blanks the display. */
 void hex_show_digit(int display, int digit) {
-    if (display < 0 || display >= HEX_COUNT) return;     /* no such display */
+    if (display < 0 || display >= HEX_COUNT){
+        return; 
+    }      /* no such display */
     /* ~ flips all bits (1 = on becomes 0 = on, as the hardware wants);
      * & 0xFF keeps the low 8 bits, since ~ also set bits 31..8.
      * 0xFF = all bits 1 = every bar off = blank (bit 7 is the unused
      * decimal point, also off). */
-    HEX(display) = (digit < 0 || digit > 15) ? 0xFFu : (u32)(~seg_on[digit] & 0xFFu);
+     if (digit < 0 || digit > 15){
+        HEX(display) = 0xFFu;
+     }
+     else{
+        HEX(display) = (u32)(~seg_on[digit] & 0xFFU);
+     }
 }
  
 /* Show value in decimal across HEX5..HEX0, HEX0 = ones digit. The digits
