@@ -1,47 +1,53 @@
-/* physics.c - body vs tile map and body vs body collision */
+// Author: Angelos Papaliolios
+
+/* physics.c - body vs tile map or body collision */
 #include "physics.h"
+
+// >> TILE_SHIFT = >> 4: turns a px coordinate into a tile coordinate, since tiles are 16x16 px
 
 /* boxes that only touch do not overlap */
 int aabb_overlap(const Body *a, const Body *b) {
     s32 ax = PX(a->x), ay = PX(a->y), bx = PX(b->x), by = PX(b->y);
-    return ax < bx + b->w && bx < ax + a->w &&
+    return ax < bx + b->w && bx < ax + a->w && // don't use <=, because touching is not overlapping
            ay < by + b->h && by < ay + a->h;
 }
 
 int body_find_tile(const Body *b, const Level *lv, u8 flag,
-                   int *out_tx, int *out_ty) {
-    int left   = PX(b->x) >> TILE_SHIFT;
-    int right  = (PX(b->x) + b->w - 1) >> TILE_SHIFT;
+                   int *out_tx, int *out_ty) { // is the body touching a tile with this flag?
+    int left   = PX(b->x) >> TILE_SHIFT;                /* tile cols and rows that the box covers */
+    int right  = (PX(b->x) + b->w - 1) >> TILE_SHIFT;   /* -1 to avoid covering 2 tiles*/
     int top    = PX(b->y) >> TILE_SHIFT;
     int bottom = (PX(b->y) + b->h - 1) >> TILE_SHIFT;
     int tx, ty;
     for (ty = top; ty <= bottom; ty++)
         for (tx = left; tx <= right; tx++)
             if (tile_flags(level_get(lv, tx, ty)) & flag) {
-                if (out_tx) *out_tx = tx;
-                if (out_ty) *out_ty = ty;
+                if (out_tx) *out_tx = tx; /* return the tile coordinates of the first */
+                if (out_ty) *out_ty = ty; /* tile found with the given flag */
                 return 1;
             }
-    return 0;
+    return 0; // return 0 if no tile with the given flag was found
 }
 
-/* Moves X then Y, checking only the tiles at the leading edge after each
- * step and snapping flush on a hit. Relies on speeds staying below one
- * tile per frame (MAX_FALL). */
 void body_move_and_collide(Body *b, const Level *lv) {
+    // Move the body along the X and Y axes, checking for collisions 
+    // with solid tiles in the level. If a collision is detected, 
+    // adjust the body's position and velocity accordingly. 
+    // Update flags indicating whether the body is on the ground, 
+    // has hit a wall, or has hit a ceiling.
     int left, right, top, bottom;
     int tx, ty;
 
-    b->on_ground = 0;
-    b->hit_wall = 0;
+    b->on_ground = 0;               /* flags computed every frame */
+    b->hit_wall = 0;                
     b->hit_ceiling = 0;
-    b->bump_tx = b->bump_ty = -1;
+    b->bump_tx = b->bump_ty = -1;   /* -1: no block was bumped from below */
 
     /* X axis */
     if (b->vx != 0) {
         b->x += b->vx;
 
-        top    = PX(b->y) >> TILE_SHIFT;
+        top = PX(b->y) >> TILE_SHIFT;
         bottom = (PX(b->y) + b->h - 1) >> TILE_SHIFT;
         tx = (b->vx > 0) ? (PX(b->x) + b->w - 1) >> TILE_SHIFT
                          : PX(b->x) >> TILE_SHIFT;
@@ -59,11 +65,11 @@ void body_move_and_collide(Body *b, const Level *lv) {
         }
     }
 
-    /* Y axis, after X so a wall beside a falling body isn't taken for floor */
+    /* Y axis, after X, so the body is already pushed out of the wall before the floor check */
     if (b->vy != 0) {
         b->y += b->vy;
 
-        left  = PX(b->x) >> TILE_SHIFT;
+        left = PX(b->x) >> TILE_SHIFT;
         right = (PX(b->x) + b->w - 1) >> TILE_SHIFT;
         ty = (b->vy > 0) ? (PX(b->y) + b->h - 1) >> TILE_SHIFT
                          : PX(b->y) >> TILE_SHIFT;
@@ -92,7 +98,7 @@ void body_move_and_collide(Body *b, const Level *lv) {
      * not reach the floor tile, so probe the row just below the feet to
      * keep on_ground from flickering. Skipped while rising. */
     if (b->vy >= 0 && !b->on_ground) {
-        ty    = (PX(b->y) + b->h) >> TILE_SHIFT;
+        ty    = (PX(b->y) + b->h) >> TILE_SHIFT; // finds the next tile row below the body
         left  = PX(b->x) >> TILE_SHIFT;
         right = (PX(b->x) + b->w - 1) >> TILE_SHIFT;
         for (tx = left; tx <= right; tx++) {
