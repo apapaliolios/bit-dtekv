@@ -1,5 +1,6 @@
 // Author: Angelos Papaliolios & Yonatan Hadgu
 
+
 /* level.c - tile map: properties, access, loading and drawing */
 #include "level.h"
 #include "enemy.h"
@@ -42,12 +43,12 @@ u8 level_get(const Level *lv, int tx, int ty) {
     return lv->tiles[ty][tx];
 }
 
-void level_set(Level *lv, int tx, int ty, u8 tile) {
+void level_set(Level *lv, int tx, int ty, u8 tile) { // change a tile, like when a coin is collected or a bonus block is hit
     if (tx < 0 || tx >= lv->width || ty < 0 || ty >= LEVEL_H) return;
     lv->tiles[ty][tx] = tile;
 }
 
-u8 level_get_px(const Level *lv, int px, int py) {
+u8 level_get_px(const Level *lv, int px, int py) { // reads a tile at pixel coordinates
     /* arithmetic shift floors negatives (pixel -1 -> tile -1); / 16 would give 0 */
     return level_get(lv, px >> TILE_SHIFT, py >> TILE_SHIFT);
 }
