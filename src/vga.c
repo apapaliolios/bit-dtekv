@@ -222,8 +222,17 @@ void vga_draw_sprite(int x, int y, int w, int h, const u8 *pixels, int flip_x) {
             /* mirrored: read the image row from the other end, so the
              * leftmost drawn column (x) gets image column w-1, x + 1 gets
              * w-2, ... */
-            c = flip_x ? src_row[w - 1 - col] : src_row[col];
-            if (c != COLOR_TRANSPARENT) dst_row[sx] = c;
+            // Select the source column based on sprite direction.
+              int source_col = col;
+
+               if (flip_x) {
+                source_col = w - 1 - col;
+                }
+                c = src_row[source_col];
+            // Preserve the background at transparent pixels.
+                if (c != COLOR_TRANSPARENT) {
+                dst_row[sx] = c;
+                }
         }
     }
 }
