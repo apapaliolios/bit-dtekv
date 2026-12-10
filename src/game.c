@@ -1,11 +1,7 @@
 // Author: Angelos Papaliolios & Yonatan Hadgu
 
-/* game.c - state machine, game rules and screen layout
- *
- *   TITLE --KEY1--> PLAYING --death--> DYING --1.5 s--> PLAYING (same level)
- *                      |                                or GAME_OVER --3 s--> new game
- *                      +--goal--> LEVEL_CLEAR --3 s--> next level, or TITLE after the last
- */
+
+/* game.c - state machine, game rules and screen layout */
 #include "game.h"
 #include "level.h"
 #include "player.h"
