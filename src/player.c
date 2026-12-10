@@ -1,3 +1,5 @@
+// Author: Angelos Papaliolios & Yonatan Hadgu
+
 /* player.c - player controls, physics and animation */
 #include "player.h"
 #include "physics.h"
@@ -26,7 +28,7 @@ void player_init(Player *p, s32 px, s32 py) {
 #define ANIM_WALK_FRAMES  6
 #define ANIM_RUN_FRAMES   4
 
-/* move v towards 0 by amount, without crossing 0 */
+/* move v towards 0 by a certain amount */
 static s32 slow_down(s32 v, s32 amount) {
     if (v > amount)  return v - amount;
     if (v < -amount) return v + amount;
