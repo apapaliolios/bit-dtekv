@@ -1,3 +1,5 @@
+// Author: Angelos Papaliolios & Yonatan Hadgu
+
 /* game.c - state machine, game rules and screen layout
  *
  *   TITLE --KEY1--> PLAYING --death--> DYING --1.5 s--> PLAYING (same level)

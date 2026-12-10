@@ -1,3 +1,5 @@
+// Author: Angelos Papaliolios & Yonatan Hadgu
+
 /* level.c - tile map: properties, access, loading and drawing */
 #include "level.h"
 #include "enemy.h"
