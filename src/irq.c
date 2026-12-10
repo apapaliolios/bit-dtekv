@@ -13,3 +13,8 @@ void handle_interrupt(unsigned cause) {
         break;
     }
 }
+
+/* Interrupt is used only for timer interrupts. The hardware timer
+ * interrupts 60 times per second; each interrupt triggers the timer ISR
+ * adding 1 to g_ticks. 60 ticks = 1sec.
+ * check_death in game.c checks 60 times per second to see if player is dead. */
