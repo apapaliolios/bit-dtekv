@@ -1,5 +1,5 @@
 Bit's Adventure - a platformer for the DTEK-V board  
-IS1200 Mini-Project, Group 72: Angelos Papaliolios, Yonatan Hadgu
+IS1200 Mini-Project: Angelos Papaliolios, Yonatan Hadgu
 
 ## Screenshots
 
