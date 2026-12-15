@@ -1,4 +1,4 @@
-// Generated using Claude Opus 5.5
+// Author: Angelos Papaliolios & Yonatan Hadgu
 
 /* util.c - libc replacements (we link with -nostdlib)
  * GCC may emit calls to memset/memcpy for zeroing loops and struct copies,
