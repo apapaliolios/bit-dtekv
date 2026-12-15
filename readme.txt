@@ -5,11 +5,11 @@ IS1200 Mini-Project, Group 72: Angelos Papaliolios, Yonatan Hadgu
 
 | Title | Level 1 | Level 1 clear |
 |:---:|:---:|:---:|
-| ![Title screen](screenshots/01_title.png) | ![Level 1](screenshots/02_level1_gameplay.png) |
+| ![Title screen](demo/01_title.png) | ![Level 1](demo/02_level1_gameplay.png) |
 | **Level 2 stairs** | **Level 2 clear** |
-| ![Level 2](screenshots/03_level2_stairs.png) | ![Level 2 stairs](screenshots/04_level2_clear.png) |
+| ![Level 2](demo/03_level2_stairs.png) | ![Level 2 stairs](demo/04_level2_clear.png) |
 | **Level 3 respawn** | **Game over** |
-| ![Level 3 respawn](screenshots/05_level3_respawn.png) | ![Game over](screenshots/06_game_over.png) |
+| ![Level 3 respawn](dmeo/05_level3_respawn.png) | ![Game over](demo/06_game_over.png) |
 
 A three-level side-scrolling platformer in C (plus some RISC-V assembly),
 shown on a VGA monitor at 320x240. Collect coins, stomp enemies, avoid pits
