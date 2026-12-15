@@ -1,5 +1,4 @@
 // Author: Angelos Papaliolios & Yonatan Hadgu
-// Frame design logic designed by Claude Opus 5.5
 
 /* levels.c - level layouts
  *
