@@ -1,20 +1,21 @@
-Bit's Adventure - a platformer for the DTEK-V board
+Bit's Adventure - a platformer for the DTEK-V board  
 IS1200 Mini-Project, Group 72: Angelos Papaliolios, Yonatan Hadgu
 
 ## Screenshots
 
-| Title | Level 1 | Level 1 clear |
-|:---:|:---:|:---:|
+| Title | Level 1 |
+|:---:|:---:|
 | ![Title screen](demo/01_title.png) | ![Level 1](demo/02_level1_gameplay.png) |
-| **Level 2 stairs** | **Level 2 clear** |
-| ![Level 2](demo/03_level2_stairs.png) | ![Level 2 stairs](demo/04_level2_clear.png) |
-| **Level 3 respawn** | **Game over** |
-| ![Level 3 respawn](dmeo/05_level3_respawn.png) | ![Game over](demo/06_game_over.png) |
+| **Level 2** | **Level 2 clear** |
+| ![Level 2](demo/03_level2_stairs.png) | ![Level 2 clear](demo/04_level2_clear.png) |
+| **Level 3** | **Game over** |
+| ![Level 3](demo/05_level3_respawn.png) | ![Game over](demo/06_game_over.png) |
 
 A three-level side-scrolling platformer in C (plus some RISC-V assembly),
 shown on a VGA monitor at 320x240. Collect coins, stomp enemies, avoid pits
 and spikes, and reach the goal pole before time runs out.
 
+```
 HARDWARE
   DTEK-V board (RISC-V, 30 MHz) with USB cable, VGA monitor
   (a VGA-to-HDMI adapter also works).
@@ -44,3 +45,4 @@ TOOLS (optional, Python 3, only to change the art)
 FILES
   src/, include/   our game code (hw.h lists every hardware address)
   boot.S, dtekv-lib.c/.h, dtekv-script.lds, softfloat.a   course files
+```
